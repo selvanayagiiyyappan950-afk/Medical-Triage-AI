@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 import joblib
 from pathlib import Path
+import json
 
 # ==========================================
 # 1. PAGE CONFIGURATION
@@ -28,44 +29,27 @@ st.warning(
     "doctors or professional emergency medical assessment."
 )
 
+
 # ==========================================
-# 2. LOAD DATASET AND MODEL
+# 2. LOAD MODEL AND FEATURE SCHEMA
 # ==========================================
 
 @st.cache_resource
 def load_resources():
 
-    dataset = pd.read_csv("cleaned_train.csv")
+    with open("feature_schema.json", "r") as file:
+        schema = json.load(file)
 
     model = joblib.load("triage_calibrated_model.pkl")
 
-    excluded = [
-        "patient_id",
-        "site_id",
-        "triage_nurse_id",
-        "disposition",
-        "ed_los_hours",
-        "triage_acuity"
-    ]
-
-    features = dataset.drop(columns=excluded)
-
-    return dataset, model, features
+    return model, schema
 
 
 try:
-    df, model, feature_data = load_resources()
-
-except FileNotFoundError as error:
-    st.error(
-        f"Required file not found: {error.filename}. "
-        "Check that cleaned_train.csv and "
-        "triage_calibrated_model.pkl are in the project folder."
-    )
-    st.stop()
+    model, schema = load_resources()
 
 except Exception as error:
-    st.error(f"Could not load model or dataset: {error}")
+    st.error(f"Could not load model or schema: {error}")
     st.stop()
 
 
@@ -90,8 +74,8 @@ st.sidebar.caption(
 
 st.sidebar.divider()
 
-st.sidebar.write("Dataset Records:", len(df))
-st.sidebar.write("Model Features:", len(feature_data.columns))
+st.sidebar.write("Model Features:", len(schema))
+st.sidebar.write("Model Status: Loaded ✅")
 
 
 # ==========================================
@@ -172,6 +156,7 @@ medical_notes = st.text_area(
 )
 
 
+
 # ==========================================
 # 6. MODEL INPUT FORM
 # ==========================================
@@ -180,45 +165,38 @@ st.divider()
 st.header("🩺 Patient Clinical Assessment")
 
 st.write(
-    "Enter the clinical features required by the trained model. "
-    "Use measured or verified information. Do not guess missing values."
+    "Enter measured or verified clinical information. "
+    "Do not guess missing values."
 )
 
 input_data = {}
 
 with st.form("clinical_assessment_form"):
 
-    numeric_cols = feature_data.select_dtypes(
-        include=["number"]
-    ).columns.tolist()
+    numeric_cols = [
+        col for col, details in schema.items()
+        if details["type"] == "numeric"
+    ]
 
     categorical_cols = [
-        col for col in feature_data.columns
-        if col not in numeric_cols
+        col for col, details in schema.items()
+        if details["type"] == "categorical"
     ]
 
     st.subheader("Clinical Measurements")
-
     numeric_layout = st.columns(2)
 
     for index, column in enumerate(numeric_cols):
 
-        median_value = feature_data[column].median()
+        default_value = schema[column]["default"]
 
-        if pd.isna(median_value):
-            median_value = 0.0
-
-        # Use registered age as the default age
         if column == "age":
             default_value = float(patient_age)
-        else:
-            default_value = float(median_value)
 
         with numeric_layout[index % 2]:
-
             input_data[column] = st.number_input(
                 column.replace("_", " ").title(),
-                value=default_value,
+                value=float(default_value),
                 key=f"numeric_{column}"
             )
 
@@ -229,21 +207,12 @@ with st.form("clinical_assessment_form"):
 
     for index, column in enumerate(categorical_cols):
 
-        values = (
-            feature_data[column]
-            .dropna()
-            .astype(str)
-            .unique()
-            .tolist()
-        )
+        values = schema[column]["options"]
 
-        values = sorted(values)
+        default_index = 0
 
-        if not values:
-            values = ["Unknown"]
-
-        # Match registered gender when dataset labels allow it
         if column == "sex" and gender != "Select":
+
             gender_map = {
                 "male": ["male", "m"],
                 "female": ["female", "f"],
@@ -251,6 +220,7 @@ with st.form("clinical_assessment_form"):
             }
 
             possible = gender_map.get(gender.lower(), [])
+
             matching = next(
                 (
                     value for value in values
@@ -261,14 +231,8 @@ with st.form("clinical_assessment_form"):
 
             if matching is not None:
                 default_index = values.index(matching)
-            else:
-                default_index = 0
-
-        else:
-            default_index = 0
 
         with categorical_layout[index % 2]:
-
             input_data[column] = st.selectbox(
                 column.replace("_", " ").title(),
                 options=values,
@@ -283,6 +247,7 @@ with st.form("clinical_assessment_form"):
         type="primary",
         use_container_width=True
     )
+
 
 
 # ==========================================
@@ -312,7 +277,7 @@ if analyse_button:
 
             input_df = pd.DataFrame(
                 [input_data],
-                columns=feature_data.columns
+                columns=list(schema.keys())
             )
 
             probabilities = model.predict_proba(input_df)

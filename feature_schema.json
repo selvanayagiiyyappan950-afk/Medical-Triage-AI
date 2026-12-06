@@ -1,0 +1,226 @@
+{
+    "arrival_mode": {
+        "type": "categorical",
+        "options": [
+            "ambulance",
+            "brought_by_family",
+            "helicopter",
+            "police",
+            "transfer",
+            "walk-in"
+        ]
+    },
+    "arrival_hour": {
+        "type": "numeric",
+        "default": 11.0
+    },
+    "arrival_day": {
+        "type": "categorical",
+        "options": [
+            "Friday",
+            "Monday",
+            "Saturday",
+            "Sunday",
+            "Thursday",
+            "Tuesday",
+            "Wednesday"
+        ]
+    },
+    "arrival_month": {
+        "type": "numeric",
+        "default": 7.0
+    },
+    "arrival_season": {
+        "type": "categorical",
+        "options": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+        ]
+    },
+    "shift": {
+        "type": "categorical",
+        "options": [
+            "afternoon",
+            "evening",
+            "morning",
+            "night"
+        ]
+    },
+    "age": {
+        "type": "numeric",
+        "default": 48.0
+    },
+    "age_group": {
+        "type": "categorical",
+        "options": [
+            "elderly",
+            "middle_aged",
+            "pediatric",
+            "young_adult"
+        ]
+    },
+    "sex": {
+        "type": "categorical",
+        "options": [
+            "F",
+            "M",
+            "Other"
+        ]
+    },
+    "language": {
+        "type": "categorical",
+        "options": [
+            "Arabic",
+            "English",
+            "Estonian",
+            "Finnish",
+            "Other",
+            "Russian",
+            "Somali",
+            "Swedish"
+        ]
+    },
+    "insurance_type": {
+        "type": "categorical",
+        "options": [
+            "military",
+            "none",
+            "private",
+            "public",
+            "unknown"
+        ]
+    },
+    "transport_origin": {
+        "type": "categorical",
+        "options": [
+            "home",
+            "nursing_home",
+            "other_hospital",
+            "outdoor",
+            "public_space",
+            "school",
+            "workplace"
+        ]
+    },
+    "pain_location": {
+        "type": "categorical",
+        "options": [
+            "abdomen",
+            "back",
+            "chest",
+            "extremity",
+            "head",
+            "multiple",
+            "none",
+            "pelvis",
+            "unknown"
+        ]
+    },
+    "mental_status_triage": {
+        "type": "categorical",
+        "options": [
+            "agitated",
+            "alert",
+            "confused",
+            "drowsy",
+            "unresponsive"
+        ]
+    },
+    "chief_complaint_system": {
+        "type": "categorical",
+        "options": [
+            "ENT",
+            "cardiovascular",
+            "dermatological",
+            "endocrine",
+            "gastrointestinal",
+            "genitourinary",
+            "infectious",
+            "musculoskeletal",
+            "neurological",
+            "ophthalmic",
+            "other",
+            "psychiatric",
+            "respiratory",
+            "trauma"
+        ]
+    },
+    "num_prior_ed_visits_12m": {
+        "type": "numeric",
+        "default": 1.0
+    },
+    "num_prior_admissions_12m": {
+        "type": "numeric",
+        "default": 0.0
+    },
+    "num_active_medications": {
+        "type": "numeric",
+        "default": 4.0
+    },
+    "num_comorbidities": {
+        "type": "numeric",
+        "default": 5.0
+    },
+    "systolic_bp": {
+        "type": "numeric",
+        "default": 123.1
+    },
+    "diastolic_bp": {
+        "type": "numeric",
+        "default": 75.3
+    },
+    "mean_arterial_pressure": {
+        "type": "numeric",
+        "default": 91.9
+    },
+    "pulse_pressure": {
+        "type": "numeric",
+        "default": 47.2
+    },
+    "heart_rate": {
+        "type": "numeric",
+        "default": 89.6
+    },
+    "respiratory_rate": {
+        "type": "numeric",
+        "default": 17.3
+    },
+    "temperature_c": {
+        "type": "numeric",
+        "default": 37.5
+    },
+    "spo2": {
+        "type": "numeric",
+        "default": 97.0
+    },
+    "gcs_total": {
+        "type": "numeric",
+        "default": 15.0
+    },
+    "pain_score": {
+        "type": "numeric",
+        "default": 5.0
+    },
+    "weight_kg": {
+        "type": "numeric",
+        "default": 76.0
+    },
+    "height_cm": {
+        "type": "numeric",
+        "default": 171.1
+    },
+    "bmi": {
+        "type": "numeric",
+        "default": 26.0
+    },
+    "shock_index": {
+        "type": "numeric",
+        "default": 0.724
+    },
+    "news2_score": {
+        "type": "numeric",
+        "default": 2.0
+    }
+}
